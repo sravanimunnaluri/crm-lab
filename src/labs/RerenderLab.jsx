@@ -1,5 +1,5 @@
 
-import {createContext,useContext,useRef,useState} from 'react'
+import {createContext,useContext,useRef,useState,useMemo} from 'react'
 
 function useRenderCount () {
     const count = useRef(0)
@@ -9,6 +9,17 @@ function useRenderCount () {
 
 /* ---------- Part 1: state kept too high ---------- */
 const customers =Array.from({length:500},(_,i)=>(`customer ${i+1}`))
+
+
+function SearchBox(){
+    const [query,setQuery]=useState('')
+    return(
+        <input
+        value={query}
+        onChange={(e)=>setQuery(e.target.value)}/>
+
+    )
+}
 
 function Customertable (){
     const renders=useRenderCount()
@@ -21,42 +32,61 @@ function Customertable (){
 }
 
 function Part1(){
-    const [query,setQuery]=useState('')
+    //const [query,setQuery]=useState('')
     return(
         <section>
-            <p>state too high</p>
-            <input
+            <p>state COLOCATED</p>
+            {/* <input
             value={query}
             onChange={(e)=>setQuery(e.target.value)}
-            placeholder='enter query'/>
+            placeholder='enter query'/> */}
+            <SearchBox/>
             <Customertable/>
 
         </section>
     )
 
 }
-    const AppContext=createContext(null)
+    // const AppContext=createContext(null)
 
-    function AppProvider({children}){
-        const [theme,setTheme]=useState('light')
-        const [notifications,setNotifications]=useState(null)
-        return (
-            <AppContext.Provider value={{theme,setTheme,notifications,setNotifications}}>
-                {children}
-            </AppContext.Provider>
-        )
+    // function AppProvider({children}){
+    //     const [theme,setTheme]=useState('light')
+    //     const [notifications,setNotifications]=useState(null)
+    //     return (
+    //         <AppContext.Provider value={{theme,setTheme,notifications,setNotifications}}>
+    //             {children}
+    //         </AppContext.Provider>
+    //     )
 
-    }
+    // }
+
+    const ThemeCtx = createContext(null);
+const NotifCtx = createContext(null);
+
+function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState("light");
+  const value = useMemo(() => ({ theme, setTheme }), [theme]);
+  return <ThemeCtx.Provider value={value}>{children}</ThemeCtx.Provider>;
+}
+
+function NotifProvider({ children }) {
+  const [notifications, setNotifications] = useState(0);
+  const value = useMemo(
+    () => ({ notifications, setNotifications }),
+    [notifications]
+  );
+  return <NotifCtx.Provider value={value}>{children}</NotifCtx.Provider>;
+}
 function ThemeToggle(){
-    const {theme,setTheme}=useContext(AppContext)
+    const {theme,setTheme}=useContext(ThemeCtx)
     const renders=useRenderCount()
     return(<button onClick={()=>setTheme(theme==='light'?'dark':'light')}>
             theme:{theme}   renders:{renders}
     </button>)
 }
 
-function NottificationBadge(){
-    const {notifications,setNotifications}=useContext(AppContext)
+function NotificationBadge(){
+    const {notifications,setNotifications}=useContext(NotifCtx)
 
     const renders=useRenderCount()
     return(<button onClick={()=>setNotifications(notifications+1)}>
@@ -66,22 +96,35 @@ function NottificationBadge(){
 }
 
 
-function Part2(){
-    return(
-        <section>
+// function Part2(){
+//     return(
+//         <section>
 
         
-        <h3>
-            bigContext
-        </h3>
-        <AppProvider>
-            <ThemeToggle/>
+//         <h3>
+//             bigContext
+//         </h3>
+//         <AppProvider>
+//             <ThemeToggle/>
 
-<NottificationBadge/>
+// <NottificationBadge/>
             
-        </AppProvider>
-        </section>
-    )
+//         </AppProvider>
+//         </section>
+//     )
+// }
+function Part2() {
+  return (
+    <section>
+      <h3>Part 2: split contexts</h3>
+      <ThemeProvider>
+        <NotifProvider>
+          <ThemeToggle />
+          <NotificationBadge />
+        </NotifProvider>
+      </ThemeProvider>
+    </section>
+  );
 }
 export default function RerenderLab() {
   return (
